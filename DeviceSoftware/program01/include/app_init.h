@@ -142,19 +142,6 @@ extern "C"
 #define BUTTON_INTERRUPT_SRC            (GPIO_SRC_GPIO_3)
 #define BUTTON_INTERRUPT_HANDLE         (GPIO3_IRQn)
 
-/**
- * @brief       GPIO used for UART RX
- * @details     Used as an input pin for receiving data from UART for logging
- *              with the swmTrace library.
- */
-#define SWM_UART_RX_GPIO                (GPIO5)
-
-/**
- * @brief       GPIO used for UART TX
- * @details     Used as an output pin for transmitting data over UART for
- *              logging with the swmTrace library.
- */
-#define SWM_UART_TX_GPIO                (GPIO6)
 
 /**
  * @brief       GPIO used for user-defined LED behavior
@@ -172,6 +159,12 @@ extern "C"
  * @note        The BLUE_LED is connected to GPIO10.
  */
 #define BLE_CONN_STATE_LED_GPIO         (2)
+
+/**
+ * @brief       GPIO used for switching between voltage levels
+ * @details     Used as an input pin, connected to the buck converter
+ */
+#define V_SEL_GPIO         				(4)
 
 /* ----- Define general clocks used by the application --------------------- */
 
