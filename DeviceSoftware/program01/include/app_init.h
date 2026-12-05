@@ -140,7 +140,6 @@ extern "C"
  */
 #define BUTTON_GPIO                     (GPIO3)
 #define BUTTON_INTERRUPT_SRC            (GPIO_SRC_GPIO_3)
-#define BUTTON_INTERRUPT_HANDLE         (GPIO3_IRQn)
 
 
 /**
@@ -232,6 +231,14 @@ extern "C"
 #define BUTTON_DEBOUNCE_COUNT           (49)
 
 /**
+ * @brief Sleep timing limits used by the BLE low-power scheduler
+ * @note Maximum duration is in half-slots (312.5 us); minimum is in us.
+ */
+#define APP_MAX_SLEEP_DURATION          (96000U)
+#define APP_MIN_SLEEP_DURATION          (4200U)
+#define APP_MIN_AWAKE_TIME_MS           (5000U)
+
+/**
  * @brief       The DIG_STATUS register value to clear all reset flags
  * @details     This value is used during the device initialization to clear
  *              all of the reset flags so that future reset causes can be
@@ -319,6 +326,16 @@ uint32_t App_DeviceInit(void);
  * @return      N/A
  */
 void App_GPIOInit(void);
+
+/**
+ * @brief Assign or remove GPIO3 from its regular GPIO interrupt channel.
+ * @note These functions do not alter GPIO3's pin mux or low-power wake source.
+ */
+void App_GPIO3InterruptEnable(void);
+void App_GPIO3InterruptDisable(void);
+
+/* Restore the regular GPIO3 interrupt after the power-mode library disables it. */
+void App_GPIO3InterruptRestore(void);
 
 /**
  * @brief       Initialize swmTrace

@@ -66,6 +66,8 @@
 #include "app_ble_init.h"
 #include "app_ble_msg_handler.h"
 #include "app_bondlist_handler.h"
+#include "app_lowpower_handler.h"
+#include "app_lowpower_init.h"
 #include "app_temperature_sensor.h"
 #include "ble_protocol_config.h"
 
@@ -92,7 +94,7 @@
  * @brief       Button status tracker.
  * @details     This variable is used to track if the button is pressed or not.
  */
-static uint8_t button_state = 0;
+static volatile uint8_t button_state = 0;
 
 /* ----------------------------------------------------------------------------
  * Private Function Prototypes
@@ -109,6 +111,7 @@ static uint8_t button_state = 0;
  *              sequence is complete.
  */
 static void App_MainLoop(void);
+static void App_ProcessButtonState(void);
 
 /* ----------------------------------------------------------------------------
  * Private Function Definitions
@@ -143,6 +146,13 @@ int main(void)
     swmLogInfo("__%s has started.\r\n", "ble_peripheral_server");
 
     swmLogInfo("    Number of bonds used is: %d/%d \r\n", BondList_Size(), BONDLIST_MAX_SIZE);
+
+    /* Configure memory-retention sleep and its peripheral save/restore hooks */
+    App_LowPower_Init(
+        &App_MainLoop,
+        &App_LowPower_SavePeripheralStates,
+        &App_LowPower_RestorePeripheralStates
+    );
 
     /* Configure RF parameters and initialize the BLE stack */
     App_BLE_SystemInit();
@@ -199,22 +209,31 @@ static void App_MainLoop(void)
         /* Refresh the watchdog timer */
         SYS_WATCHDOG_REFRESH();
 
-        /* Perform pending BLE processes */
-        BLE_Kernel_Process();
-
-        /* Go into Idle Mode and wait for interrupt */
-        __WFI();
+        /* Process BLE work only while the baseband is awake, then sleep if possible */
+        if (BLE_Baseband_Is_Awake())
+        {
+            BLE_Kernel_Process();
+            App_LowPower_SleepCheck();
+        }
+        else
+        {
+            Sys_PowerModes_IdleUntilBBAwake();
+        }
     }
 }
 
 void GPIO3_IRQHandler(void)
 {
-    /* Update the button state */
-    button_state ^= 1;
+    App_ProcessButtonState();
+}
 
-    /* Perform any required processing for the Custom Service Server */
-    App_BLE_CUSSProcessButton(button_state);
-
-    /* Perform any required processing for the bondlist */
-    App_Bondlist_ProcessButton(button_state);
+static void App_ProcessButtonState(void)
+{
+    uint8_t new_button_state = (Sys_GPIO_Read(BUTTON_GPIO) == 0);
+    if (new_button_state != button_state)
+    {
+        button_state = new_button_state;
+        App_BLE_CUSSProcessButton(button_state);
+        App_Bondlist_ProcessButton(button_state);
+    }
 }

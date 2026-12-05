@@ -30,6 +30,9 @@ Key operations performed by the application:
    different rates are desirable, enable physical data rate update by setting 
    `APP_PHY_UPDATE_REQUEST_ENABLED` to `1` and setting the desired rates with 
    `APP_PREFERRED_PHY_RX` and `APP_PREFERRED_PHY_TX` in `app_ble_init.h` 
+8. The device enters memory-retention sleep when the BLE scheduler allows it
+   and wakes for scheduled BLE activity. The GPIO3 button interrupt is not a
+   deep-sleep wake source.
 
 Application Files
 -----------------
@@ -39,6 +42,8 @@ Application Files
   the main program loop, and all top-level variables
 - `app_init.h/c`: Contains general device configurations and initialization 
   functions (for GPIOs, clocks, and trims)
+- `app_lowpower_init.h/c` and `app_lowpower_handler.h/c`: Configure BLE-aware
+  memory-retention sleep and save/restore peripheral state around sleep.
 
 **Bluetooth Low Energy Specific Files**
 

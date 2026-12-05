@@ -94,14 +94,13 @@ extern "C"
  * ------------------------------------------------------------------------- */
 
 /**
- * @brief       Process the GPIO0 interrupt
- * @details     Gets called by the system whenever the GPIO0 triggers an
- *              interrupt event. Sets or clears kernel timers related to the
- *              bond list clearing event, and flags the state change of the
- *              button.
+ * @brief       Process low-power wakeup events
+ * @details     Gets called when a configured low-power wakeup source fires.
+ *              Acknowledges the BLE baseband timer wakeup.
  * @param       N/A
  * @return      N/A
  */
+void WAKEUP_IRQHandler(void);
 void GPIO3_IRQHandler(void);
 
 /* ----------------------------------------------------------------------------

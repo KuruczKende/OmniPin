@@ -55,6 +55,8 @@
 
 /* Device and library headers */
 #include <hw.h>
+#include <lowpower_clock.h>
+#include <power_modes.h>
 
 /* Application headers */
 #include "app_init.h"
@@ -77,6 +79,8 @@
 /* ----------------------------------------------------------------------------
  * Global Variables
  * ------------------------------------------------------------------------- */
+static bool gpio3_interrupt_enabled = false;
+static bool gpio3_interrupt_restore_pending = false;
 
 
 /* ----------------------------------------------------------------------------
@@ -91,6 +95,7 @@
  * @return      N/A
  */
 static void App_ClockConfig(void);
+static void App_GPIO3InterruptConfigure(void);
 
 /* ----------------------------------------------------------------------------
  * Private Function Definitions
@@ -115,6 +120,9 @@ static void App_ClockConfig(void)
 
     /* Configure clock dividers */
     Sys_Clocks_DividerConfig(UART_CLK_HZ, SENSOR_CLK_HZ, USER_CLK_HZ);
+
+    /* Configure the low-power clock used by BLE sleep scheduling */
+    Sys_LPClock_Init();
 }
 
 /* ----------------------------------------------------------------------------
@@ -131,11 +139,43 @@ void App_DisableInterrupts(void)
 
 void App_EnableInterrupts(void)
 {
+    NVIC_ClearPendingIRQ(WAKEUP_IRQn);
+    NVIC_EnableIRQ(WAKEUP_IRQn);
+
     __set_PRIMASK(PRIMASK_ENABLE_INTERRUPTS);
     __set_FAULTMASK(FAULTMASK_ENABLE_INTERRUPTS);
+}
 
-    NVIC_ClearPendingIRQ(BUTTON_INTERRUPT_HANDLE);
-    NVIC_EnableIRQ(BUTTON_INTERRUPT_HANDLE);
+void App_GPIO3InterruptEnable(void)
+{
+    App_GPIO3InterruptConfigure();
+    NVIC_ClearPendingIRQ(GPIO3_IRQn);
+    NVIC_EnableIRQ(GPIO3_IRQn);
+    gpio3_interrupt_enabled = true;
+    gpio3_interrupt_restore_pending = false;
+}
+
+void App_GPIO3InterruptDisable(void)
+{
+    gpio3_interrupt_restore_pending =
+        gpio3_interrupt_restore_pending || gpio3_interrupt_enabled;
+    NVIC_DisableIRQ(GPIO3_IRQn);
+    NVIC_ClearPendingIRQ(GPIO3_IRQn);
+    Sys_GPIO_IntConfig(
+        BUTTON_GPIO,
+        GPIO_EVENT_NONE,
+        GPIO_DEBOUNCE_SLOWCLK_DIV1024,
+        BUTTON_DEBOUNCE_COUNT
+    );
+    gpio3_interrupt_enabled = false;
+}
+
+void App_GPIO3InterruptRestore(void)
+{
+    if (gpio3_interrupt_restore_pending)
+    {
+        App_GPIO3InterruptEnable();
+    }
 }
 
 uint32_t App_DeviceInit(void)
@@ -146,7 +186,7 @@ uint32_t App_DeviceInit(void)
      * debugger. We suggest retaining this feature during development. */
     SYS_GPIO_CONFIG(
         DEBUG_CATCH_GPIO,
-        (GPIO_MODE_GPIO_IN | GPIO_LPF_DISABLE | GPIO_WEAK_PULL_UP | GPIO_6X_DRIVE)
+        (GPIO_MODE_GPIO_IN | GPIO_LPF_DISABLE | GPIO_STRONG_PULL_UP | GPIO_6X_DRIVE)
     );
 
     while ((Sys_GPIO_Read(DEBUG_CATCH_GPIO)) == 0)
@@ -214,11 +254,16 @@ void App_GPIOInit(void)
     SYS_GPIO_CONFIG(USER_LED_GPIO, GPIO_MODE_GPIO_OUT | GPIO_6X_DRIVE);
     Sys_GPIO_Set_High(USER_LED_GPIO);
     SYS_GPIO_CONFIG(V_SEL_GPIO, GPIO_MODE_GPIO_OUT | GPIO_6X_DRIVE);
-    Sys_GPIO_Set_High(V_SEL_GPIO);
+    Sys_GPIO_Set_Low(V_SEL_GPIO);
 
 
     /* Configure the interrupt for the button */
     SYS_GPIO_CONFIG(BUTTON_GPIO, GPIO_STRONG_PULL_UP | GPIO_MODE_GPIO_IN);
+    App_GPIO3InterruptEnable();
+}
+
+static void App_GPIO3InterruptConfigure(void)
+{
     Sys_GPIO_IntConfig(
         BUTTON_GPIO,
         BUTTON_INTERRUPT_SRC | GPIO_DEBOUNCE_ENABLE | GPIO_EVENT_TRANSITION,
