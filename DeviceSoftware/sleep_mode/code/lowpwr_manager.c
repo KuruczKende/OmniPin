@@ -56,6 +56,8 @@ void SoC_Sleep(void)
     /* Set power mode GPIO to indicate power mode */
     Sys_GPIO_Set_High(POWER_MODE_GPIO);
 #endif
+    Sys_GPIO_Set_Low(VSEL_GPIO);
+    Sys_GPIO_Set_Low(VSW_EN_GPIO);
 
 #if SLEEP_MODE_TEST == SLEEP_MODE_TEST_CORE_RETENTION || SLEEP_MODE_TEST == SLEEP_MODE_TEST_MEMORY_RETENTION
     /* When GPIO is the only wakeup source for sleep mode,
@@ -108,62 +110,19 @@ void SoC_Sleep(void)
 }
 
 /**
- * @brief FIFO Wakeup Handler routine
+ * @brief GPIO wakeup Handler routine
  */
-void FIFO_Wakeup_Process_Handler(void)
+void GPIO_Wakeup_Process_Handler(void)
 {
-    WAKEUP_FIFO_FULL_FLAG_CLEAR();
-
-#if DEBUG_SLEEP_GPIO
-    Sys_GPIO_Set_Low(WAKEUP_ACTIVITY_FIFO_FULL);
-#endif    /* DEBUG_SLEEP_GPIO */
-
-    /* The FIFO_LEVEL is asynchronous to the system clock it is recommended to
-     * read two consecutive times to check the consistency of the value */
-    uint8_t fifo_level = 0;
-    uint8_t previous_fifo_level = 0;
-    uint8_t i = 0;
-    uint8_t read_flag = false;
-
-    /* Read the first FIFO level to check if the level is equal to the FIFO size configured. */
-    fifo_level = (uint8_t)((SENSOR->FIFO_CFG & SENSOR_FIFO_CFG_FIFO_LEVEL_Mask) >> SENSOR_FIFO_CFG_FIFO_LEVEL_Pos);
-
-    do
-    {
-        previous_fifo_level = fifo_level;
-
-        /* Read FIFO_LEVEL for second time to check the consistency */
-        fifo_level = (uint8_t)(SENSOR->FIFO_CFG & SENSOR_FIFO_CFG_FIFO_LEVEL_Mask) >> SENSOR_FIFO_CFG_FIFO_LEVEL_Pos;
-
-        /* Compare if consecutive read are equal */
-        if(previous_fifo_level == fifo_level)
-        {
-            read_flag = true;
-        }
-
-        i++;
-
-    }while((i<10) && (!read_flag));
-
-    /* Force to reset FIFO in here */
-    SensorFIFO_Reset(fifo_level);
-
-#if DEBUG_SLEEP_GPIO
-    /* Toggle this pin 6 times to emulate application operations
-     * for FIFO wakeup in run mode */
-    for(uint8_t i = 0; i < 6; i++)
-    {
-        Sys_GPIO_Toggle(WAKEUP_ACTIVITY_FIFO_FULL);
-    }
-#endif    /* DEBUG_SLEEP_GPIO */
-}
-
-/**
- * @brief GPIO1 wakeup Handler routine
- */
-void GPIO1_Wakeup_Process_Handler(void)
-{
+#if GPIO_WAKEUP_PIN == 0
+    WAKEUP_GPIO0_FLAG_CLEAR();
+#elif GPIO_WAKEUP_PIN == 1
     WAKEUP_GPIO1_FLAG_CLEAR();
+#elif GPIO_WAKEUP_PIN == 2
+    WAKEUP_GPIO2_FLAG_CLEAR();
+#else
+    WAKEUP_GPIO3_FLAG_CLEAR();
+#endif
 
 #if DEBUG_SLEEP_GPIO
 
@@ -198,22 +157,6 @@ void RTC_Alarm_Wakeup_Process_Handler(void)
 #endif    /* DEBUG_SLEEP_GPIO */
 }
 
-void Threshold_Wakeup_Process_Handler(void)
-{
-    WAKEUP_THRESHOLD_FULL_FLAG_CLEAR();
-
-#if DEBUG_SLEEP_GPIO
-
-    Sys_GPIO_Set_Low(WAKEUP_ACTIVITY_THRESHOLD);
-
-    /* Toggle this pin 6 times to emulate application operations
-     * for RTC wakeup in run mode */
-    for(uint8_t i = 0; i < 6; i++)
-    {
-        Sys_GPIO_Toggle(WAKEUP_ACTIVITY_THRESHOLD);
-    }
-#endif    /* DEBUG_SLEEP_GPIO */
-}
 /**
  * @brief   Wakeup IRQ interrupt handler
  */
@@ -222,49 +165,19 @@ void WAKEUP_IRQHandler(void)
     SYS_WATCHDOG_REFRESH();
 
     /* Call GPIO handler to process wakeup event */
+#if GPIO_WAKEUP_PIN == 0
+    if(ACS->WAKEUP_CTRL & WAKEUP_GPIO0_EVENT_SET)
+#elif GPIO_WAKEUP_PIN == 1
     if(ACS->WAKEUP_CTRL & WAKEUP_GPIO1_EVENT_SET)
+#elif GPIO_WAKEUP_PIN == 2
+    if(ACS->WAKEUP_CTRL & WAKEUP_GPIO2_EVENT_SET)
+#else
+    if(ACS->WAKEUP_CTRL & WAKEUP_GPIO3_EVENT_SET)
+#endif
     {
-        GPIO1_Wakeup_Process_Handler();
+        GPIO_Wakeup_Process_Handler();
     }
 
-    /* Call BBTimer handler to process wakeup event */
-    if(ACS->WAKEUP_CTRL & WAKEUP_BB_TIMER_EVENT_SET)
-    {
-        NVIC_EnableIRQ(BLE_SLP_IRQn);
-
-        BBIF->CTRL = (BB_CLK_ENABLE | BBCLK_DIVIDER_8 | BB_DEEP_SLEEP);
-
-        /* Wakeup the BB timer intentionally */
-        BBIF->CTRL |= (BB_WAKEUP);
-
-        Sys_Delay((SystemCoreClock / (32768)) * 2);
-
-        SYS_WATCHDOG_REFRESH();
-
-        while((BBIF->STATUS & LOW_POWER_CLK) != MASTER_CLK)
-        {
-
-        }
-
-        BBIF->CTRL &= (~BB_WAKEUP);
-
-        /* Re intialize BB Timer for next wakeup */
-        BB_Timer_Init();
-
-        /* Clear the BB Timer sticky flag */
-        WAKEUP_BB_TIMER_FLAG_CLEAR();
-    }
-
-    /* Call ADC FIFO Handler to process wakeup event */
-    if(ACS->WAKEUP_CTRL & WAKEUP_FIFO_FULL_EVENT_SET)
-    {
-        FIFO_Wakeup_Process_Handler();
-    }
-
-    if(ACS->WAKEUP_CTRL & WAKEUP_THRESHOLD_EVENT_SET)
-    {
-        Threshold_Wakeup_Process_Handler();
-    }
 
     if (ACS->WAKEUP_CTRL & WAKEUP_RTC_ALARM_EVENT_SET)
     {

@@ -174,7 +174,8 @@ as follows:
 The system keeps cycling through Run and Sleep mode. The timing of Run-Sleep
 cycles depends on the timings of wakeup sources.
 
-When a rising edge is applied to GPIO1, the system wakes up.
+The configured GPIO wakeup pin is selected with `GPIO_WAKEUP_PIN` in
+`app.h`. The system wakes up on a rising edge on that pin.
 
 There are other block that can be turned off to reduced power consumption
 This can be find in `app.h`:

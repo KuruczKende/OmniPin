@@ -123,14 +123,14 @@ do {                                                                        \
  * Note: Powering down the sensor interface can cause the baseband timer to
  *       not work correctly. It is recommended to keep this setting as 0 in
  *       Bluetooth Low Energy applications. */
-#define SENSOR_POWER_DISABLE            0
+#define SENSOR_POWER_DISABLE            1
 
 /* Set this to 1 to power down the CryptoCell and reduce power consumption.
  * Notes: Setting this to 1 will lock the debug port and SWJ-DP will not work.
  *        Setting this to 1 will reduce sleep mode power consumption for core
  *        retention sleep mode. The CryptoCell is automatically disabled when
  *        in other modes of sleep. */
-#define CC312_POWER_DISABLE             0
+#define CC312_POWER_DISABLE             1
 
 /* Set this to 1 if you want to have debug GPIO capability for sleep mode or run mode
  * Set this to 0 if you want to reduce power consumption */
@@ -227,41 +227,31 @@ do {                                                                        \
  *  => 0 to disable buck converter mode and enable linear mode
  *  => 1 to enable buck converter mode and disable linear mode
  */
-#define VCC_BUCK_ENABLE                 (1)
+#define VCC_BUCK_ENABLE                 (0)
 
 /* GPIO number that is used for Debug Catch Mode
  * to easily connect the device to the debugger *
  * Notes: GPIO0 is connected to SW1 push-button of EVB */
-#define DEBUG_CATCH_GPIO                0
+#define DEBUG_CATCH_GPIO                3
 
-/* GPIO used to output the sysclock */
-#define SYSCLK_GPIO                     3
-
-/* GPIO used to output the ACS-PWM */
-#define ACS_PWM_GPIO                    4
-
-/* GPIO used to monitor FIFO FULL wakeup activity */
-#define WAKEUP_ACTIVITY_FIFO_FULL       5
-
-/* GPIO used to monitor GPIO1 wakeup activity */
-#define WAKEUP_ACTIVITY_GPIO            14
+/* GPIO used to monitor GPIO wakeup activity */
+#define WAKEUP_ACTIVITY_GPIO            9
 
 /* GPIO used to monitor RTC wakeup activity */
-#define WAKEUP_ACTIVITY_RTC             6
-
-/* GPIO used to monitor BBTimer wakeup activity */
-#define WAKEUP_ACTIVITY_BBTIMER         11
-
-/* GPIO used to monitor Sesnor Threshold wakeup activity */
-#define WAKEUP_ACTIVITY_THRESHOLD       12
+#define WAKEUP_ACTIVITY_RTC             2
 
 /* GPIO wakeup pin */
-#define GPIO_WAKEUP_PIN                 1
+#define GPIO_WAKEUP_PIN                 3
 
 /* GPIO used to indicate run and power mode
  *   - Run mode: low
  *   - Power mode (sleep or storage): high */ 
-#define POWER_MODE_GPIO                 7
+#define POWER_MODE_GPIO                 6
+
+
+#define VSW_EN_GPIO                     10
+
+#define VSEL_GPIO                       4
 
 /**
  * @brief       The DIG_STATUS register value to clear all reset flags
@@ -306,7 +296,7 @@ void Main_Loop(void);
 void SoC_Sleep(void);
 void WAKEUP_IRQHandler(void);
 void FIFO_Wakeup_Process_Handler(void);
-void GPIO1_Wakeup_Process_Handler(void);
+void GPIO_Wakeup_Process_Handler(void);
 void RTC_Alarm_Wakeup_Process_Handler(void);
 void Threshold_Wakeup_Process_Handler(void);
 /* ----------------------------------------------------------------------------

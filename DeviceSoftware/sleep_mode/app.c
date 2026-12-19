@@ -70,31 +70,12 @@ uint32_t breakpoint_wkfromRAM_cnt = 0;
 uint32_t breakpoint_wkfromFLASH_cnt = 0;
 
 
-
-/**
- * @brief Interrupt service routing of BLE WAKEUP event
- */
-void BLE_SLP_IRQHandler(void)
-{
-#if DEBUG_SLEEP_GPIO
-
-    Sys_GPIO_Set_Low(WAKEUP_ACTIVITY_BBTIMER);
-
-    /* Toggle this pin 6 times to emulate application operations
-     * for RTC wakeup in run mode */
-    for(uint8_t i = 0; i < 6; i++)
-    {
-        Sys_GPIO_Toggle(WAKEUP_ACTIVITY_BBTIMER);
-    }
-#endif    /* DEBUG_SLEEP_GPIO */
-}
-
-
 /**
  * @brief Performs application operations and enters power modes
  */
 void Main_Loop(void)
 {
+	Sys_Delay(SystemCoreClock / 100);
     while (1)
     {
         SYS_WATCHDOG_REFRESH();

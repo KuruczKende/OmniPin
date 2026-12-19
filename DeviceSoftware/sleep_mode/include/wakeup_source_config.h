@@ -83,14 +83,8 @@ extern "C"
 #define WAKEUP_SRC_FLAG_BIT_SET             (1)
 
 /* Clock source for RTC
- * Possible options:
- *   - RTC_CLK_SRC_STANDBY_CLK: standby clock that could be XTAL32k or RC32k
- *                         (XTAL32k or RC32k needs to be enabled accordingly)
- *   - RTC_CLK_SRC_GPIO0: external oscillator on GPIO0
- *   - RTC_CLK_SRC_GPIO1: external oscillator on GPIO1
- *   - RTC_CLK_SRC_GPIO2: external oscillator on GPIO2
- *   - RTC_CLK_SRC_GPIO3: external oscillator on GPIO3
- *   - RTC_CLK_SRC_NO_CLOCK */
+ * RTC_CLK_SRC_STANDBY_CLK: standby clock that could be XTAL32k or RC32k
+ *                         (XTAL32k or RC32k needs to be enabled accordingly) */
 #define RTC_CLK_SRC                         (RTC_CLK_SRC_STANDBY_CLK)
 
 /* Clock source for sensor
@@ -107,7 +101,7 @@ extern "C"
  *   - RTC_COUNT_THRES_4294967295
  *   - Arbitrary value: ((uint32_t)(0xFFFFFFFFU << ACS_RTC_COUNT_THRES_THRESHOLD_Pos)) *
  */
-#define RTC_ALARM_DURATION                  (RTC_COUNT_THRES_32767)
+#define RTC_ALARM_DURATION                  (RTC_COUNT_THRES_32767*4)
 
 /* Define the time in low power baseband clock cycles to spend in sleep mode
  * before waking-up the device using baseband timer

@@ -68,29 +68,30 @@ void App_GPIO_Config(void)
     /* Clear power mode GPIO to indicate run mode */
     Sys_GPIO_Set_Low(POWER_MODE_GPIO);
 
-    /* Configure SYSCLK_GPIO to output system clock */
-    SYS_GPIO_CONFIG(SYSCLK_GPIO, (GPIO_6X_DRIVE | GPIO_LPF_DISABLE |
-                                  GPIO_WEAK_PULL_UP | GPIO_MODE_SYSCLK));
+
+    /* Configure VSW_EN_GPIO */
+    SYS_GPIO_CONFIG(VSEL_GPIO, (GPIO_6X_DRIVE | GPIO_LPF_DISABLE |
+                                  GPIO_NO_PULL | GPIO_MODE_GPIO_OUT));
+
+    /* Enable peripheria voltage to indicate run mode */
+    Sys_GPIO_Set_High(VSEL_GPIO);
+    //Sys_GPIO_Set_Low(VSEL_GPIO);
+
+    /* Configure VSW_EN_GPIO */
+    SYS_GPIO_CONFIG(VSW_EN_GPIO, (GPIO_6X_DRIVE | GPIO_LPF_DISABLE |
+                                  GPIO_NO_PULL | GPIO_MODE_GPIO_OUT));
+
+    /* Enable peripheria voltage to indicate run mode */
+    Sys_GPIO_Set_High(VSW_EN_GPIO);
+    //Sys_GPIO_Set_Low(VSW_EN_GPIO);
 
     /* Configure WAKEUP_ACTIVITY_GPIO */
     SYS_GPIO_CONFIG(WAKEUP_ACTIVITY_GPIO, (GPIO_6X_DRIVE | GPIO_LPF_DISABLE |
                                            GPIO_WEAK_PULL_UP | GPIO_MODE_GPIO_OUT));
 
-    /* Configure WAKEUP_ACTIVITY_FIFO_FULL */
-    SYS_GPIO_CONFIG(WAKEUP_ACTIVITY_FIFO_FULL, (GPIO_6X_DRIVE | GPIO_LPF_DISABLE |
-                                                GPIO_WEAK_PULL_UP | GPIO_MODE_GPIO_OUT));
-
     /* Configure WAKEUP_ACTIVITY_RTC ALARM */
     SYS_GPIO_CONFIG(WAKEUP_ACTIVITY_RTC, (GPIO_6X_DRIVE | GPIO_LPF_DISABLE |
                                           GPIO_WEAK_PULL_UP | GPIO_MODE_GPIO_OUT));
-
-    /* Configure WAKEUP_ACTIVITY_BBTIMER */
-    SYS_GPIO_CONFIG(WAKEUP_ACTIVITY_BBTIMER, (GPIO_6X_DRIVE | GPIO_LPF_DISABLE |
-                                              GPIO_WEAK_PULL_UP | GPIO_MODE_GPIO_OUT));
-
-    /* Configure WAKEUP_ACTIVITY_THRESHOLD */
-    SYS_GPIO_CONFIG(WAKEUP_ACTIVITY_THRESHOLD, (GPIO_6X_DRIVE | GPIO_LPF_DISABLE |
-                                                GPIO_WEAK_PULL_UP | GPIO_MODE_GPIO_OUT));
 
 }
 
@@ -102,9 +103,11 @@ void DeviceInit(void)
 	 * We suggest retaining this feature during development.
 	 */
     SYS_GPIO_CONFIG(DEBUG_CATCH_GPIO, (GPIO_MODE_GPIO_IN | GPIO_LPF_DISABLE |
-                                       GPIO_WEAK_PULL_UP  | GPIO_6X_DRIVE));
+                                       GPIO_NO_PULL  | GPIO_6X_DRIVE));
+    SYS_GPIO_CONFIG(0, (GPIO_MODE_GPIO_IN | GPIO_LPF_DISABLE |
+                                       GPIO_STRONG_PULL_UP  | GPIO_6X_DRIVE));
 
-    while((Sys_GPIO_Read(DEBUG_CATCH_GPIO)) == 0)
+    while(((Sys_GPIO_Read(DEBUG_CATCH_GPIO)) == 1)||((Sys_GPIO_Read(0)) == 0))
     {
        SYS_WATCHDOG_REFRESH();
     }
@@ -294,8 +297,19 @@ void App_Sleep_Initialization(void)
 #if (WAKEUP_SRC_SAR_ADC_FIFO_EN || WAKEUP_SRC_PC_FIFO_EN)
                                      | WAKEUP_FIFO_ENABLE
 #endif
+#if GPIO_WAKEUP_PIN == 0
+                                     | WAKEUP_GPIO0_ENABLE
+                                     | WAKEUP_GPIO0_RISING;
+#elif GPIO_WAKEUP_PIN == 1
                                      | WAKEUP_GPIO1_ENABLE
                                      | WAKEUP_GPIO1_RISING;
+#elif GPIO_WAKEUP_PIN == 2
+                                     | WAKEUP_GPIO2_ENABLE
+                                     | WAKEUP_GPIO2_RISING;
+#else
+                                     | WAKEUP_GPIO3_ENABLE
+                                     | WAKEUP_GPIO3_RISING;
+#endif
 
 
     /* Clock Configuration for Run Mode */

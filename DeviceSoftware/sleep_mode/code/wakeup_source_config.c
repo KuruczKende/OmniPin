@@ -77,40 +77,6 @@ void Wakeup_Source_Config(void)
         RTC_ALARM_Init(RTC_ALARM_DURATION);
     }
 
-    if ((WAKEUP_SRC_FLAG_BIT_SET << WAKEUP_SRC_BB) & WAKEUP_SRC_EN_MSK)
-    {
-        /* Configure and enable BB Timer wakeup source */
-        BB_Timer_Init();
-    }
-
-    if ((WAKEUP_SRC_FLAG_BIT_SET << WAKEUP_SRC_PC_FIFO) & WAKEUP_SRC_EN_MSK)
-    {
-        /* Configure and enable Pulse Counter accumulation in Smart Sense
-         * mode, wakeup when FIFO full. */
-        PC_FIFO_Init();
-    }
-
-    if ((WAKEUP_SRC_FLAG_BIT_SET << WAKEUP_SRC_PC_THRESHOLD) & WAKEUP_SRC_EN_MSK)
-    {
-        /* Configure and enable Pulse Counter threshold wakeup source in
-         * Smart Sense mode. */
-        PC_Threshold_Init();
-    }
-
-    if ((WAKEUP_SRC_FLAG_BIT_SET << WAKEUP_SRC_SAR_ADC_FIFO) & WAKEUP_SRC_EN_MSK)
-    {
-        /* Configure and enable ADC FIFO in Smart Sense mode.
-         * Wakeup when FIFO is full. */
-        SAR_ADC_FIFO_Init();
-    }
-
-    if ((WAKEUP_SRC_FLAG_BIT_SET << WAKEUP_SRC_SAR_ADC_THRESHOLD) & WAKEUP_SRC_EN_MSK)
-    {
-        /* Configure and enable ADC in Smart Sense mode.
-         * Wakeup when ADC threshold limit is reached. */
-        SAR_ADC_Threshold_Init();
-    }
-
     if ((WAKEUP_SRC_FLAG_BIT_SET << WAKEUP_SRC_GPIO) & WAKEUP_SRC_EN_MSK)
     {
         /* Configure and enable GPIO wakeup source */
@@ -159,16 +125,8 @@ void RTC_ALARM_Init(uint32_t alarm_duration)
  */
 void RTC_ClockSource_Init(void)
 {
-    if (RTC_CLK_SRC == RTC_CLK_SRC_STANDBY_CLK)
-    {
-        /* Configure and initialize the system low-power clock */
-        Sys_LPClock_Init();
-    }
-    else if (RTC_CLK_SRC == RTC_CLK_SRC_GPIO3)
-    {
-        /* Configure GPIO3 as an input pin */
-        SYS_GPIO_CONFIG(GPIO3, GPIO_MODE_INPUT);
-    }
+	/* Configure and initialize the system low-power clock */
+    Sys_LPClock_Init();
 }
 
 /**
@@ -534,7 +492,7 @@ void SensorFIFO_Reset(uint8_t fifo_level)
 void GPIO_Wakeup_Init(void)
 {
     SYS_GPIO_CONFIG(GPIO_WAKEUP_PIN, (GPIO_MODE_DISABLE | GPIO_LPF_DISABLE |
-                                      GPIO_WEAK_PULL_UP  | GPIO_6X_DRIVE));
+                                       GPIO_NO_PULL  | GPIO_6X_DRIVE));
 }
 
 /**
@@ -543,7 +501,7 @@ void GPIO_Wakeup_Init(void)
 void ACS_PWM_Init(void)
 {
     /* Disconnect GPIO4 from digital circuitry for ACS-PWM */
-    SYS_GPIO_CONFIG(ACS_PWM_GPIO, (GPIO_MODE_DISABLE | GPIO_NO_PULL));
+    //SYS_GPIO_CONFIG(ACS_PWM_GPIO, (GPIO_MODE_DISABLE | GPIO_NO_PULL));
 
     /* Configure and enable clock source for RTC */
     RTC_ClockSource_Init();
