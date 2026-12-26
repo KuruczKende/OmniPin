@@ -69,72 +69,69 @@ uint32_t sleep_cycle_wkfromFLASH_cnt = 0;
 uint32_t breakpoint_wkfromRAM_cnt = 0;
 uint32_t breakpoint_wkfromFLASH_cnt = 0;
 
-
 /**
  * @brief Performs application operations and enters power modes
  */
-void Main_Loop(void)
-{
-	Sys_Delay(SystemCoreClock / 100);
-    while (1)
-    {
-        SYS_WATCHDOG_REFRESH();
+void Main_Loop(void) {
+  Sys_Delay(SystemCoreClock / 100);
+  while (1) {
+    SYS_WATCHDOG_REFRESH();
 
-        /*
-         * If the low-power clock is ready or has not been configured to begin with,
-         * attempt to enter a low-power state
-         */
-        if (LPClock_state == LPCLOCK_DISABLED || LPClock_state == LPCLOCK_READY)
-        {
-            GLOBAL_INT_DISABLE();
+    /*
+     * If the low-power clock is ready or has not been configured to begin with,
+     * attempt to enter a low-power state
+     */
+    if (LPClock_state == LPCLOCK_DISABLED || LPClock_state == LPCLOCK_READY) {
+      GLOBAL_INT_DISABLE();
 
-            SoC_Sleep();
+      SoC_Sleep();
 
-            GLOBAL_INT_RESTORE();
+      GLOBAL_INT_RESTORE();
 
-            /* Only reached in the case where VDDC is enabled */
+      /* Only reached in the case where VDDC is enabled */
 
-        }
     }
+  }
+}
+void StartUp() {
+
 }
 
 /**
  * @brief Sleep mode main application
  */
-int main(void)
-{
-    /* Check if reset due to wakeup from sleep mode:
-     *   - All reset flags from ACS_RESET_STATUS register are clear, and
-     *   - ACS Reset flag from RESET_STATUS_DIG register is set (regardless of
-     *     all other flags) */
-    if (((ACS->RESET_STATUS & ACS_RESET_STATUS_RESET_FLAGS_MASK) == 0x0) &&
-        ((RESET->DIG_STATUS & RESET_DIG_STATUS_ACS_RESET_FLAGS_MASK) == 0x1))
-    {
-        App_Sleep_Initialization();
+int main(void) {
+  /* Check if reset due to wakeup from sleep mode:
+   *   - All reset flags from ACS_RESET_STATUS register are clear, and
+   *   - ACS Reset flag from RESET_STATUS_DIG register is set (regardless of
+   *     all other flags) */
+  if (((ACS->RESET_STATUS & ACS_RESET_STATUS_RESET_FLAGS_MASK) == 0x0)
+      && ((RESET->DIG_STATUS & RESET_DIG_STATUS_ACS_RESET_FLAGS_MASK) == 0x1)) {
+    App_Sleep_Initialization();
 
-        /* Reinitialize the system after wakeup */
-        Sys_PowerModes_WakeupWithReset(&app_lowpower_mode_cfg);
+    /* Reinitialize the system after wakeup */
+    Sys_PowerModes_WakeupWithReset(&app_lowpower_mode_cfg);
 
-        EnableAppInterrupts();
+    EnableAppInterrupts();
 
-    }
-    else /* Else: Not wakeup from SLEEP mode */
-    {
-        DisableAppInterrupts();
+  }
+  else /* Else: Not wakeup from SLEEP mode */
+  {
+    DisableAppInterrupts();
 
-        /* IMPORTANT: always have this to make sure DEBUG_CATCH_GPIO is not frozen
-         * (in case sleep then wake up from FLASH, main() is executed and in here
-         * pad retention could be enabled)*/
-        /* Disable pad retention */
-        ACS_BOOT_CFG->PADS_RETENTION_EN_BYTE = PADS_RETENTION_DISABLE_BYTE;
+    /* IMPORTANT: always have this to make sure DEBUG_CATCH_GPIO is not frozen
+     * (in case sleep then wake up from FLASH, main() is executed and in here
+     * pad retention could be enabled)*/
+    /* Disable pad retention */
+    ACS_BOOT_CFG->PADS_RETENTION_EN_BYTE = PADS_RETENTION_DISABLE_BYTE;
 
-        /* Configure clocks, GPIOs, trace interface and load trim data */
-        DeviceInit();
+    /* Configure clocks, GPIOs, trace interface and load trim data */
+    DeviceInit();
 
-        /* Enable all interrupts */
-        EnableAppInterrupts();
-    }
+    /* Enable all interrupts */
+    EnableAppInterrupts();
+  }
 
-    /* Execute main loop */
-    Main_Loop();
+  /* Execute main loop */
+  Main_Loop();
 }

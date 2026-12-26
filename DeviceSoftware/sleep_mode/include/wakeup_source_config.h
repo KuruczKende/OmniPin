@@ -101,7 +101,7 @@ extern "C"
  *   - RTC_COUNT_THRES_4294967295
  *   - Arbitrary value: ((uint32_t)(0xFFFFFFFFU << ACS_RTC_COUNT_THRES_THRESHOLD_Pos)) *
  */
-#define RTC_ALARM_DURATION                  (RTC_COUNT_THRES_32767*4)
+#define RTC_ALARM_DURATION                  (RTC_COUNT_THRES_32767*60)
 
 /* Define the time in low power baseband clock cycles to spend in sleep mode
  * before waking-up the device using baseband timer
@@ -216,8 +216,8 @@ extern "C"
 #define ACS_PWM_PERIOD_LENGTH               (0xFF)
 
 /* ---------------------------------------------------------------------------
-* Function prototype definitions
-* --------------------------------------------------------------------------*/
+ * Function prototype definitions
+ * --------------------------------------------------------------------------*/
 /**
  * @brief    Configure selected wake up source and enable associated interrupts
  * @details  Unless SAR ADC is selected as the wakeup source, Sensor interface

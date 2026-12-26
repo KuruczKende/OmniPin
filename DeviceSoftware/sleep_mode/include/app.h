@@ -134,7 +134,7 @@ do {                                                                        \
 
 /* Set this to 1 if you want to have debug GPIO capability for sleep mode or run mode
  * Set this to 0 if you want to reduce power consumption */
-#define DEBUG_SLEEP_GPIO                1
+#define DEBUG_SLEEP_GPIO                0
 
 /* To enable the Charge Pump in run mode and disable it in sleep mode */
 #define CHARGE_PUMP_ENABLE              1
@@ -145,7 +145,6 @@ do {                                                                        \
 #define CHARGE_PUMP_CFG                 CHARGE_PUMP_ENABLE
 
 /* Power Reduction Defines End */
-
 
 /* The number of sleep cycles defined for the breakpoint test */
 #define SLEEP_CYCLE_WKFROMRAM_CNT_BREAKPOINT      2
@@ -199,7 +198,6 @@ do {                                                                        \
 #error "SAR ADC and Pulse Counter cannot be enabled at the same time"
 #endif
 
-
 /* Wakeup source enabled mask */
 #define WAKEUP_SRC_EN_MSK     ((WAKEUP_SRC_RTC_ALARM_EN         << WAKEUP_SRC_RTC_ALARM)           | \
                                (WAKEUP_SRC_BB_EN 		        << WAKEUP_SRC_BB)                  | \
@@ -245,9 +243,8 @@ do {                                                                        \
 
 /* GPIO used to indicate run and power mode
  *   - Run mode: low
- *   - Power mode (sleep or storage): high */ 
+ *   - Power mode (sleep or storage): high */
 #define POWER_MODE_GPIO                 6
-
 
 #define VSW_EN_GPIO                     10
 
@@ -283,8 +280,8 @@ do {                                                                        \
                                          | CCAO_REBOOT_RESET_FLAG_CLEAR)
 
 /* ---------------------------------------------------------------------------
-* Function prototypes
-* --------------------------------------------------------------------------*/
+ * Function prototypes
+ * --------------------------------------------------------------------------*/
 /**
  * @brief Performs application operations and enters power modes
  */

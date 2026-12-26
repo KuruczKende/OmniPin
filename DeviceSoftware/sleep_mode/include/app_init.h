@@ -65,13 +65,12 @@ extern "C"
 #endif    /* ifdef __cplusplus */
 
 /* ---------------------------------------------------------------------------
-* Function prototype definitions
-* --------------------------------------------------------------------------*/
+ * Function prototype definitions
+ * --------------------------------------------------------------------------*/
 /**
  * @brief Initializes System Clock
  */
 void App_Clock_Config(void);
-
 
 /**
  * @brief      Configures GPIOs to be used for test
