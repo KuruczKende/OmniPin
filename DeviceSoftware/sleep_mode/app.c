@@ -58,10 +58,21 @@
 /* Mask to get ACS Reset flag from RESET_STATUS_DIG register */
 #define RESET_DIG_STATUS_ACS_RESET_FLAGS_MASK     ((uint32_t)(0x00000001))
 
+static uint8_t wakeupCouse;
+
 /**
  * @brief Performs application operations and enters power modes
  */
 void Main_Loop(void) {
+  /*if (wakeupCouse == 1){
+    //gpio
+    Sys_GPIO_Set_High(VSEL_GPIO);
+    Sys_GPIO_Set_High(VSW_EN_GPIO);
+  }
+  else */if (wakeupCouse == 2){
+    //rtc
+    Sys_GPIO_Set_High(VSEL_GPIO);
+  }
   Sys_Delay(SystemCoreClock / 100);
   while (1) {
     SYS_WATCHDOG_REFRESH();
@@ -82,6 +93,11 @@ void Main_Loop(void) {
     }
   }
 }
+
+void SetWakupSrc(uint8_t src) {
+  wakeupCouse = src;
+}
+
 /*
 //main start
 void StartUp() {
@@ -161,6 +177,7 @@ int main(void) {
 
     /* Configure clocks, GPIOs, trace interface and load trim data */
     DeviceInit();
+    SetWakupSrc(0);
 
     /* Enable all interrupts */
     EnableAppInterrupts();

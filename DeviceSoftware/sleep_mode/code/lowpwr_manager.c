@@ -51,8 +51,8 @@
 #include "app.h"
 
 void SoC_Sleep(void) {
-  Sys_GPIO_Set_Low(VSEL_GPIO);
   Sys_GPIO_Set_Low(VSW_EN_GPIO);
+  Sys_GPIO_Set_Low(VSEL_GPIO);
 
 #if SLEEP_MODE_TEST == SLEEP_MODE_TEST_CORE_RETENTION || SLEEP_MODE_TEST == SLEEP_MODE_TEST_MEMORY_RETENTION
 #if defined(CFG_REDUCED_DRAM)
@@ -97,10 +97,12 @@ void GPIO_Wakeup_Process_Handler(void) {
 #else
   WAKEUP_GPIO3_FLAG_CLEAR();
 #endif
+  SetWakupSrc(1);
 }
 
 void RTC_Alarm_Wakeup_Process_Handler(void) {
   WAKEUP_RTC_ALARM_FLAG_CLEAR();
+  SetWakupSrc(2);
 
   /* The RTC counters are reset (prescale and counter) */
   Sys_RTC_Config(RTC_CLK_SRC_STANDBY_CLK, RTC_RESET);

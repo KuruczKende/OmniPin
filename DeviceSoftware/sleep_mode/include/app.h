@@ -105,12 +105,8 @@ do {                                                                        \
  *   - GPIO
  *
  * wakeup_source_config.h:
- * Set RTC clock source (if RTC ALARM or CLOCK, or BB TIMER is used as a wakeup source)
- * Set sensor clock source (if SENSOR FIFO or ADC THRESHOLD is used as a wakeup source)
+ * Set RTC clock source (if RTC ALARM or CLOCK is used as a wakeup source)
  * Set RTC ALARM duration (if RTC ALARM is used as a wakeup source)
- * Set FIFO size value (if SENSOR FIFO is used as a wakeup source)
- * Set ADC threshold value and number of samples (if ADC THRESHOLD is used as a wakeup source)
- * Set BB sleep time (if BB is used as a wakeup source)
  *
  */
 
@@ -243,6 +239,7 @@ void SoC_Sleep(void);
 void WAKEUP_IRQHandler(void);
 void GPIO_Wakeup_Process_Handler(void);
 void RTC_Alarm_Wakeup_Process_Handler(void);
+void SetWakupSrc(uint8_t);
 /* ----------------------------------------------------------------------------
  * Close the 'extern "C"' block
  * ------------------------------------------------------------------------- */

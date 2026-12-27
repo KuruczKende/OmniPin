@@ -92,24 +92,7 @@ void DeviceInit(void) {
   /* Load custom trim values */
   uint32_t custom_trim_error __attribute__((unused))=  SYS_TRIM_LOAD_CUSTOM();
 
-  /* Disable JTAG TDI, TDO, and TRST connections to GPIO 2, 3, and 4 */
-  GPIO->JTAG_SW_PAD_CFG &= ~(CM33_JTAG_DATA_ENABLED | CM33_JTAG_TRST_ENABLED);
-
-  /* Configure VSW_EN_GPIO */
-  SYS_GPIO_CONFIG(VSEL_GPIO,
-      (GPIO_6X_DRIVE | GPIO_LPF_DISABLE | GPIO_NO_PULL | GPIO_MODE_GPIO_OUT));
-
-  /* Enable peripheria voltage to indicate run mode */
-  Sys_GPIO_Set_High(VSEL_GPIO);
-  //Sys_GPIO_Set_Low(VSEL_GPIO);
-
-  /* Configure VSW_EN_GPIO */
-  SYS_GPIO_CONFIG(VSW_EN_GPIO,
-      (GPIO_6X_DRIVE | GPIO_LPF_DISABLE | GPIO_NO_PULL | GPIO_MODE_GPIO_OUT));
-
-  /* Enable peripheria voltage to indicate run mode */
-  Sys_GPIO_Set_High(VSW_EN_GPIO);
-  //Sys_GPIO_Set_Low(VSW_EN_GPIO);
+  App_PowerRails_Config();
 
 #if (CHARGE_PUMP_CFG == CHARGE_PUMP_ENABLE)
   Sys_ACS_WriteRegister(&ACS->VDDCP_CTRL,
@@ -213,7 +196,7 @@ void App_Sleep_Initialization(void) {
     app_lowpower_mode_cfg.vddret_ctrl.vddc_ret_en = VDDC_RETENTION_DISABLE;
 #endif
 
-  app_lowpower_mode_cfg.p_restore_peripherals = NULL;
+  app_lowpower_mode_cfg.p_restore_peripherals = App_PowerRails_Config;
 
   /* Wakeup Configuration */
   app_lowpower_mode_cfg.wakeup_cfg = WAKEUP_DELAY_2
@@ -264,4 +247,18 @@ void App_Sleep_Initialization(void) {
 
   /* Initialize the wakeup configuration */
   Sys_PowerModes_SetWakeupConfig(app_lowpower_mode_cfg.wakeup_cfg);
+}
+
+void App_PowerRails_Config(void)
+{
+    /*for (uint8_t i = 0; i < GPIO_PAD_COUNT; i++)
+    {
+          SYS_GPIO_CONFIG(i, (GPIO_MODE_DISABLE | GPIO_WEAK_PULL_DOWN | GPIO_LPF_DISABLE | GPIO_6X_DRIVE));
+    }
+    GPIO->OUTPUT_DATA &= ~(0xFFFF);// set everithing low*/
+    GPIO->JTAG_SW_PAD_CFG &= ~(CM33_JTAG_DATA_ENABLED | CM33_JTAG_TRST_ENABLED);
+    SYS_GPIO_CONFIG(VSEL_GPIO,   GPIO_6X_DRIVE | GPIO_LPF_DISABLE | GPIO_NO_PULL | GPIO_MODE_GPIO_OUT);
+    SYS_GPIO_CONFIG(VSW_EN_GPIO, GPIO_6X_DRIVE | GPIO_LPF_DISABLE | GPIO_NO_PULL | GPIO_MODE_GPIO_OUT);
+    Sys_GPIO_Set_Low(VSEL_GPIO);
+    Sys_GPIO_Set_Low(VSW_EN_GPIO);
 }

@@ -72,12 +72,9 @@ extern "C"
  */
 void App_Clock_Config(void);
 
-/**
- * @brief      Configures GPIOs to be used for test
- */
-void App_GPIO_Config(void);
-
 void App_Sleep_Initialization(void);
+
+void App_PowerRails_Config(void);
 
 void DeviceInit(void);
 
