@@ -82,9 +82,54 @@ void Main_Loop(void) {
     }
   }
 }
+/*
+//main start
 void StartUp() {
+  if (wakedUpByTimer) {
+
+  }
+  else {
+    // init Button as input, wait for release
+
+
+  }
 
 }
+
+void AutoSwitch() {
+  MeasureBat();
+  TurnOnPeripherials();
+  SelectNextImage();
+  ShowImage();
+}
+
+void ButtonSwitch(uint8_t switchImage) {
+
+
+}
+
+void MeasureBat() {
+  // set vsel to high
+
+  // set up adc
+
+  // wait
+
+  // measure battery
+
+}
+
+void TurnOnPeripherials() {
+  // set vsw_en to high
+
+  // initialize the flash and display
+}
+
+void SetupBLE() {
+
+}
+*/
+
 
 /**
  * @brief Sleep mode main application

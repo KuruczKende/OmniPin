@@ -96,7 +96,7 @@ extern "C"
  *   - RTC_COUNT_THRES_4294967295
  *   - Arbitrary value: ((uint32_t)(0xFFFFFFFFU << ACS_RTC_COUNT_THRES_THRESHOLD_Pos)) *
  */
-#define RTC_ALARM_DURATION                  (RTC_COUNT_THRES_32767*60)
+#define RTC_ALARM_DURATION                  (RTC_COUNT_THRES_32767*15)
 
 /* ---------------------------------------------------------------------------
  * Function prototype definitions

@@ -59,15 +59,10 @@
  * @brief    Configure selected wake up source and enable associated interrupts
  */
 void Wakeup_Source_Config(void) {
-  if ((WAKEUP_SRC_FLAG_BIT_SET << WAKEUP_SRC_RTC_ALARM) & WAKEUP_SRC_EN_MSK) {
-    /* Configure and enable RTC ALARM */
-    RTC_ALARM_Init(RTC_ALARM_DURATION);
-  }
-
-  if ((WAKEUP_SRC_FLAG_BIT_SET << WAKEUP_SRC_GPIO) & WAKEUP_SRC_EN_MSK) {
-    /* Configure and enable GPIO wakeup source */
-    GPIO_Wakeup_Init();
-  }
+  /* Configure and enable RTC ALARM */
+  RTC_ALARM_Init(RTC_ALARM_DURATION);
+  /* Configure and enable GPIO wakeup source */
+  GPIO_Wakeup_Init();
 
   /* Clear all wakeup flags */
   WAKEUP_ALL_FLAGS_CLEAR();
@@ -104,14 +99,7 @@ void RTC_ALARM_Init(uint32_t alarm_duration) {
   WAKEUP_RTC_ALARM_FLAG_CLEAR();
 }
 
-/**
- * @brief Configure and enable clock source for RTC
- */
-void RTC_ClockSource_Init(void) {
-}
-
 /* Configure GPIO input */
 void GPIO_Wakeup_Init(void) {
-  SYS_GPIO_CONFIG(GPIO_WAKEUP_PIN,
-      (GPIO_MODE_DISABLE | GPIO_LPF_DISABLE | GPIO_NO_PULL | GPIO_6X_DRIVE));
+  SYS_GPIO_CONFIG(GPIO_WAKEUP_PIN, (GPIO_MODE_DISABLE | GPIO_LPF_DISABLE | GPIO_NO_PULL | GPIO_6X_DRIVE));
 }
