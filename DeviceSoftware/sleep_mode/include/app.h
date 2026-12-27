@@ -114,9 +114,6 @@ do {                                                                        \
  *
  */
 
-/* By default, ACS PWM is disabled */
-#define ACS_PWM_ENABLE                  0
-
 /* Power Reduction Defines Begin */
 
 /* Set this to 1 to power down the sensor interface and reduce power consumption.
@@ -132,10 +129,6 @@ do {                                                                        \
  *        in other modes of sleep. */
 #define CC312_POWER_DISABLE             1
 
-/* Set this to 1 if you want to have debug GPIO capability for sleep mode or run mode
- * Set this to 0 if you want to reduce power consumption */
-#define DEBUG_SLEEP_GPIO                0
-
 /* To enable the Charge Pump in run mode and disable it in sleep mode */
 #define CHARGE_PUMP_ENABLE              1
 
@@ -145,10 +138,6 @@ do {                                                                        \
 #define CHARGE_PUMP_CFG                 CHARGE_PUMP_ENABLE
 
 /* Power Reduction Defines End */
-
-/* The number of sleep cycles defined for the breakpoint test */
-#define SLEEP_CYCLE_WKFROMRAM_CNT_BREAKPOINT      2
-#define SLEEP_CYCLE_WKFROMFLASH_CNT_BREAKPOINT    10
 
 /* Sleep test mode options:
  *   - SLEEP_MODE_TEST_NO_RETENTION
@@ -161,51 +150,11 @@ do {                                                                        \
 
 /* Wakeup Source Options
  *   - WAKEUP_SRC_RTC_ALARM
- *   - WAKEUP_SRC_BB
- *   - WAKEUP_SRC_PC_FIFO
- *   - WAKEUP_SRC_PC_THRESHOLD
- *   - WAKEUP_SRC_SAR_ADC_FIFO
- *   - WAKEUP_SRC_SAR_ADC_THRESHOLD
  *   - WAKEUP_SRC_GPIO
- * Notes: GPIO wakeup is enabled be default in this application
- *        (no configuration required)
  */
 
-/* Enable Wakeup Sources for the application */
-#ifndef WAKEUP_SRC_RTC_ALARM_EN
-#define WAKEUP_SRC_RTC_ALARM_EN            1
-#endif
-#ifndef WAKEUP_SRC_BB_EN
-#define WAKEUP_SRC_BB_EN   		           0
-#endif
-#ifndef WAKEUP_SRC_PC_FIFO_EN
-#define WAKEUP_SRC_PC_FIFO_EN              0
-#endif
-#ifndef WAKEUP_SRC_PC_THRESHOLD_EN
-#define WAKEUP_SRC_PC_THRESHOLD_EN         0
-#endif
-#ifndef WAKEUP_SRC_SAR_ADC_FIFO_EN
-#define WAKEUP_SRC_SAR_ADC_FIFO_EN         0
-#endif
-#ifndef WAKEUP_SRC_SAR_ADC_THRESHOLD_EN
-#define WAKEUP_SRC_SAR_ADC_THRESHOLD_EN    0
-#endif
-#ifndef WAKEUP_SRC_GPIO_EN
-#define WAKEUP_SRC_GPIO_EN                 1
-#endif
-
-#if ((WAKEUP_SRC_PC_FIFO_EN || WAKEUP_SRC_PC_THRESHOLD_EN) && (WAKEUP_SRC_SAR_ADC_FIFO_EN || WAKEUP_SRC_SAR_ADC_THRESHOLD_EN))
-#error "SAR ADC and Pulse Counter cannot be enabled at the same time"
-#endif
-
 /* Wakeup source enabled mask */
-#define WAKEUP_SRC_EN_MSK     ((WAKEUP_SRC_RTC_ALARM_EN         << WAKEUP_SRC_RTC_ALARM)           | \
-                               (WAKEUP_SRC_BB_EN 		        << WAKEUP_SRC_BB)                  | \
-							   (WAKEUP_SRC_PC_FIFO_EN           << WAKEUP_SRC_PC_FIFO)             | \
-							   (WAKEUP_SRC_PC_THRESHOLD_EN      << WAKEUP_SRC_PC_THRESHOLD)        | \
-							   (WAKEUP_SRC_SAR_ADC_FIFO_EN      << WAKEUP_SRC_SAR_ADC_FIFO)        | \
-							   (WAKEUP_SRC_SAR_ADC_THRESHOLD_EN << WAKEUP_SRC_SAR_ADC_THRESHOLD)   | \
-		   	   	   	   	   	   (WAKEUP_SRC_GPIO_EN              << WAKEUP_SRC_GPIO))
+#define WAKEUP_SRC_EN_MSK     ((WAKEUP_SRC_FLAG_BIT_SET << WAKEUP_SRC_RTC_ALARM) | (WAKEUP_SRC_FLAG_BIT_SET << WAKEUP_SRC_GPIO))
 
 #define SYSTEM_CLK                      8000000
 
@@ -292,10 +241,8 @@ void Main_Loop(void);
  */
 void SoC_Sleep(void);
 void WAKEUP_IRQHandler(void);
-void FIFO_Wakeup_Process_Handler(void);
 void GPIO_Wakeup_Process_Handler(void);
 void RTC_Alarm_Wakeup_Process_Handler(void);
-void Threshold_Wakeup_Process_Handler(void);
 /* ----------------------------------------------------------------------------
  * Close the 'extern "C"' block
  * ------------------------------------------------------------------------- */

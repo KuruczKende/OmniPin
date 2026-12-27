@@ -52,40 +52,14 @@
 #include "app.h"
 #include <lowpower_clock.h>
 
-/**
- * @brief      Configures GPIOs to be used for test
- */
-void App_GPIO_Config(void) {
-  /* Disable JTAG TDI, TDO, and TRST connections to GPIO 2, 3, and 4 */
-  GPIO->JTAG_SW_PAD_CFG &= ~(CM33_JTAG_DATA_ENABLED | CM33_JTAG_TRST_ENABLED);
-
-  /* Configure POWER_MODE_GPIO */
-  SYS_GPIO_CONFIG(POWER_MODE_GPIO,
-      (GPIO_6X_DRIVE | GPIO_LPF_DISABLE | GPIO_WEAK_PULL_UP | GPIO_MODE_GPIO_OUT));
-
-  /* Clear power mode GPIO to indicate run mode */
-  Sys_GPIO_Set_Low(POWER_MODE_GPIO);
-
-  /* Configure WAKEUP_ACTIVITY_GPIO */
-  SYS_GPIO_CONFIG(WAKEUP_ACTIVITY_GPIO,
-      (GPIO_6X_DRIVE | GPIO_LPF_DISABLE | GPIO_WEAK_PULL_UP | GPIO_MODE_GPIO_OUT));
-
-  /* Configure WAKEUP_ACTIVITY_RTC ALARM */
-  SYS_GPIO_CONFIG(WAKEUP_ACTIVITY_RTC,
-      (GPIO_6X_DRIVE | GPIO_LPF_DISABLE | GPIO_WEAK_PULL_UP | GPIO_MODE_GPIO_OUT));
-
-}
-
 void DeviceInit(void) {
   /* Debug Catch Mode
    * If DEBUG_CATCH_GPIO is low, enter Debug Catch Mode which holds the program execution in a
    * while loop to make it easier to connect to the debugger.
    * We suggest retaining this feature during development.
    */
-  SYS_GPIO_CONFIG(DEBUG_CATCH_GPIO,
-      (GPIO_MODE_GPIO_IN | GPIO_LPF_DISABLE | GPIO_NO_PULL | GPIO_6X_DRIVE));
-  SYS_GPIO_CONFIG(0,
-      (GPIO_MODE_GPIO_IN | GPIO_LPF_DISABLE | GPIO_STRONG_PULL_UP | GPIO_6X_DRIVE));
+  SYS_GPIO_CONFIG(DEBUG_CATCH_GPIO, (GPIO_MODE_GPIO_IN | GPIO_LPF_DISABLE | GPIO_NO_PULL | GPIO_6X_DRIVE));
+  SYS_GPIO_CONFIG(0, (GPIO_MODE_GPIO_IN | GPIO_LPF_DISABLE | GPIO_STRONG_PULL_UP | GPIO_6X_DRIVE));
 
   while (((Sys_GPIO_Read(DEBUG_CATCH_GPIO)) == 1) || ((Sys_GPIO_Read(0)) == 0)) {
     SYS_WATCHDOG_REFRESH();
@@ -104,32 +78,19 @@ void DeviceInit(void) {
 
   /* Reset the GPIOs to the default state to minimize the leakage current
    * from GPIO pins */
-  for (uint8_t i = 0; i < GPIO_PAD_COUNT; i++) {
-    SYS_GPIO_CONFIG(i,
-        (GPIO_MODE_DISABLE | GPIO_WEAK_PULL_UP | GPIO_LPF_DISABLE | GPIO_6X_DRIVE));
+  for (uint8_t i = 0; i < GPIO_PAD_COUNT; i++){
+    SYS_GPIO_CONFIG(i, (GPIO_MODE_DISABLE | GPIO_WEAK_PULL_UP | GPIO_LPF_DISABLE | GPIO_6X_DRIVE));
   }
 
   /* Set the VCC voltage regulator to buck converter or LDO mode */
   Sys_Power_SetVCCRegulator(VCC_BUCK_ENABLE);
 
-#if VCC_BUCK_ENABLE
-    /* Set the inductor charge current (ICH_TRIM) for optimum RF performance */
-    Sys_ACS_WriteRegister(
-        &ACS->VCC_CTRL,
-        ((ACS->VCC_CTRL & (~ACS_VCC_CTRL_ICH_TRIM_Mask)) | VCC_ICHTRIM_DEFAULT)
-    );
-#endif /* if VCC_BUCK_ENABLE */
 
   /* Configure and initialize system clock */
   App_Clock_Config();
 
   /* Load custom trim values */
   uint32_t custom_trim_error __attribute__((unused))=  SYS_TRIM_LOAD_CUSTOM();
-
-#if DEBUG_SLEEP_GPIO
-  /* Configure GPIOs */
-  App_GPIO_Config();
-#endif
 
   /* Disable JTAG TDI, TDO, and TRST connections to GPIO 2, 3, and 4 */
   GPIO->JTAG_SW_PAD_CFG &= ~(CM33_JTAG_DATA_ENABLED | CM33_JTAG_TRST_ENABLED);
@@ -150,15 +111,6 @@ void DeviceInit(void) {
   Sys_GPIO_Set_High(VSW_EN_GPIO);
   //Sys_GPIO_Set_Low(VSW_EN_GPIO);
 
-#ifdef VOLTAGES_VERIFY
-
-    /* Hold here to verify voltages */
-    while (true)
-    {
-        SYS_WATCHDOG_REFRESH();
-    }
-#endif    /* ifdef VOLTAGES_VERIFY */
-
 #if (CHARGE_PUMP_CFG == CHARGE_PUMP_ENABLE)
   Sys_ACS_WriteRegister(&ACS->VDDCP_CTRL,
       VDDCP_CPCLK_4KHZ | VDDCP_PTRIM_4MA | VDDCP_READY | VDDCP_COMP_ENABLED);
@@ -175,16 +127,8 @@ void DeviceInit(void) {
 #if SENSOR_POWER_DISABLE
   Sys_Sensor_Disable();
 #endif  /* if SENSOR_POWER_DISABLE */
-#if CC312_POWER_DISABLE
+
   Sys_Power_CC312_Disable();
-#endif  /* if CC312_POWER_DISABLE */
-#if (ACS_PWM_ENABLE == 1)
-    if (RTC_CLK_SRC == RTC_CLK_SRC_STANDBY_CLK)
-    {
-        /* Configure the ACS-PWM and it runs on 32,768 Hz*/
-        ACS_PWM_Init();
-    }
-#endif /* ACS_PWM_ENABLE */
 
   /* Enable the wakeup source configuration */
   Wakeup_Source_Config();
@@ -246,13 +190,8 @@ void App_Clock_Config(void) {
 
   /* Enable standby clock that will be used as a clock source for RTC,
    * or BB Lower Power Timer, or Sensor Interface */
-#if (WAKEUP_SRC_RTC_ALARM_EN || WAKEUP_SRC_BB_EN || WAKEUP_SRC_PC_FIFO_EN || \
-     WAKEUP_SRC_PC_THRESHOLD_EN || WAKEUP_SRC_SAR_ADC_FIFO_EN || WAKEUP_SRC_SAR_ADC_THRESHOLD_EN )
-
   /* Configure and initialize the system low-power clock */
   Sys_LPClock_Init();
-
-#endif
 }
 
 void App_Sleep_Initialization(void) {
@@ -274,17 +213,10 @@ void App_Sleep_Initialization(void) {
     app_lowpower_mode_cfg.vddret_ctrl.vddc_ret_en = VDDC_RETENTION_DISABLE;
 #endif
 
-#if DEBUG_SLEEP_GPIO
-    app_lowpower_mode_cfg.p_restore_peripherals = App_GPIO_Config;
-#else
   app_lowpower_mode_cfg.p_restore_peripherals = NULL;
-#endif
 
   /* Wakeup Configuration */
   app_lowpower_mode_cfg.wakeup_cfg = WAKEUP_DELAY_2
-#if (WAKEUP_SRC_SAR_ADC_FIFO_EN || WAKEUP_SRC_PC_FIFO_EN)
-                                     | WAKEUP_FIFO_ENABLE
-#endif
 #if GPIO_WAKEUP_PIN == 0
                                      | WAKEUP_GPIO0_ENABLE
                                      | WAKEUP_GPIO0_RISING;
@@ -304,12 +236,7 @@ void App_Sleep_Initialization(void) {
   app_lowpower_mode_cfg.clock_cfg.uartclk_freq = UART_CLK;
   app_lowpower_mode_cfg.clock_cfg.userclk_freq = USER_CLK;
 
-#if WAKEUP_SRC_BB_EN
-    /* Enable VDDT Baseband Timer if BLE is Present */
-    app_lowpower_mode_cfg.vddret_ctrl.vddt_ret = VDDTRETENTION_ENABLE;
-#else
   app_lowpower_mode_cfg.vddret_ctrl.vddt_ret = VDDTRETENTION_DISABLE;
-#endif
 
   /* Ble functionality is present in this application */
   app_lowpower_mode_cfg.ble_present_flag = POWER_MODES_BLE_NOT_PRESENT;

@@ -52,22 +52,11 @@
 #include <lowpower_clock.h>
 #include "app.h"
 
-/* Indicate the baseband wakeup interrupt BLE_SLP_IRQ */
-uint32_t ble_slp_irq = 1;
-
 /* Mask to get all reset flags from ACS_RESET_STATUS register */
 #define ACS_RESET_STATUS_RESET_FLAGS_MASK         ((uint32_t)(0x03FF0000))
 
 /* Mask to get ACS Reset flag from RESET_STATUS_DIG register */
 #define RESET_DIG_STATUS_ACS_RESET_FLAGS_MASK     ((uint32_t)(0x00000001))
-
-/* Counters to keep track the number of sleep cycles */
-uint32_t sleep_cycle_wkfromRAM_cnt = 0;
-uint32_t sleep_cycle_wkfromFLASH_cnt = 0;
-
-/* Counters to keep track the number of breakpoint hits */
-uint32_t breakpoint_wkfromRAM_cnt = 0;
-uint32_t breakpoint_wkfromFLASH_cnt = 0;
 
 /**
  * @brief Performs application operations and enters power modes
