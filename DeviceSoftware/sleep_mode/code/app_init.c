@@ -251,11 +251,10 @@ void App_Sleep_Initialization(void) {
 
 void App_PowerRails_Config(void)
 {
-    /*for (uint8_t i = 0; i < GPIO_PAD_COUNT; i++)
+    for (uint8_t i = 0; i < GPIO_PAD_COUNT; i++)
     {
           SYS_GPIO_CONFIG(i, (GPIO_MODE_DISABLE | GPIO_WEAK_PULL_DOWN | GPIO_LPF_DISABLE | GPIO_6X_DRIVE));
     }
-    GPIO->OUTPUT_DATA &= ~(0xFFFF);// set everithing low*/
     GPIO->JTAG_SW_PAD_CFG &= ~(CM33_JTAG_DATA_ENABLED | CM33_JTAG_TRST_ENABLED);
     SYS_GPIO_CONFIG(VSEL_GPIO,   GPIO_6X_DRIVE | GPIO_LPF_DISABLE | GPIO_NO_PULL | GPIO_MODE_GPIO_OUT);
     SYS_GPIO_CONFIG(VSW_EN_GPIO, GPIO_6X_DRIVE | GPIO_LPF_DISABLE | GPIO_NO_PULL | GPIO_MODE_GPIO_OUT);

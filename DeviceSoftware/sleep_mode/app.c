@@ -64,16 +64,33 @@ static uint8_t wakeupCouse;
  * @brief Performs application operations and enters power modes
  */
 void Main_Loop(void) {
-  /*if (wakeupCouse == 1){
+  if (wakeupCouse == 1){
     //gpio
     Sys_GPIO_Set_High(VSEL_GPIO);
     Sys_GPIO_Set_High(VSW_EN_GPIO);
   }
-  else */if (wakeupCouse == 2){
+  else if (wakeupCouse == 2){
     //rtc
     Sys_GPIO_Set_High(VSEL_GPIO);
   }
-  Sys_Delay(SystemCoreClock / 100);
+  SYS_WATCHDOG_REFRESH();
+  Sys_Delay(700);
+  Sys_GPIO_Set_Low(VSEL_GPIO);
+  SYS_WATCHDOG_REFRESH();
+  Sys_Delay(20);
+  Sys_GPIO_Set_High(VSEL_GPIO);
+
+  SYS_WATCHDOG_REFRESH();
+  Sys_Delay(1000);
+  Sys_GPIO_Set_Low(VSEL_GPIO);
+  SYS_WATCHDOG_REFRESH();
+  Sys_Delay(20);
+  Sys_GPIO_Set_High(VSEL_GPIO);
+
+  for(uint8_t i=0;i<100;i++){
+    SYS_WATCHDOG_REFRESH();
+    Sys_Delay(100);
+  }
   while (1) {
     SYS_WATCHDOG_REFRESH();
 
